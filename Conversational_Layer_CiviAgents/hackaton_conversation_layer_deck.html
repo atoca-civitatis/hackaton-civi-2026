@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Conversation Layer · Hackaton Civitatis</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --c-bg: #F7F6F2;
+    --c-surface: #FFFFFF;
+    --c-border: #E4E2DA;
+    --c-text: #17160F;
+    --c-muted: #797770;
+    --c-tag-bg: #ECEAE2;
+    --c-accent-bg: #17160F;
+    --c-accent-text: #FFFFFF;
+    --c-risk-high-bg: #FEF2EE;
+    --c-risk-high-border: #F5C4B3;
+    --c-risk-high-text: #993C1D;
+    --c-risk-low-bg: #EAF3DE;
+    --c-risk-low-border: #C0DD97;
+    --c-risk-low-text: #3B6D11;
+    --c-mid-bg: #FEF9EE;
+    --c-mid-border: #FAC775;
+    --c-mid-text: #854F0B;
+    --f-display: 'DM Serif Display', Georgia, serif;
+    --f-body: 'DM Sans', system-ui, sans-serif;
+  }
+
+  body {
+    font-family: var(--f-body);
+    background: var(--c-bg);
+    color: var(--c-text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem 5rem;
+  }
+
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: var(--c-text);
+    transition: width 0.3s ease;
+    z-index: 100;
+  }
+
+  .nav {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: 100px;
+    padding: 0.5rem 1.25rem;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+  }
+
+  .nav button {
+    font-family: var(--f-body);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--c-text);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.4rem 0.8rem;
+    border-radius: 100px;
+    transition: background 0.15s;
+  }
+
+  .nav button:hover { background: var(--c-tag-bg); }
+  .nav button:disabled { color: var(--c-muted); cursor: default; background: none; }
+
+  .nav-counter {
+    font-size: 12px;
+    color: var(--c-muted);
+    min-width: 48px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .slide { display: none; width: 100%; max-width: 760px; min-height: 480px; animation: fadeIn 0.25s ease; }
+  .slide.active { display: flex; flex-direction: column; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .slide-card {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: 16px;
+    padding: 3rem 3.5rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .slide-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--c-muted);
+    margin-bottom: 2rem;
+  }
+
+  .slide-num {
+    display: inline-block;
+    background: var(--c-tag-bg);
+    color: var(--c-muted);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 100px;
+    margin-left: 8px;
+  }
+
+  h1.display {
+    font-family: var(--f-display);
+    font-size: 3.2rem;
+    line-height: 1.1;
+    color: var(--c-text);
+    margin-bottom: 1.5rem;
+    font-weight: 400;
+  }
+
+  h1.display em { font-style: italic; color: var(--c-muted); }
+
+  h2.slide-title {
+    font-family: var(--f-display);
+    font-size: 2rem;
+    font-weight: 400;
+    line-height: 1.2;
+    color: var(--c-text);
+    margin-bottom: 1.5rem;
+  }
+
+  .subtitle {
+    font-size: 1.05rem;
+    color: var(--c-muted);
+    line-height: 1.6;
+    max-width: 540px;
+  }
+
+  .divider { width: 40px; height: 2px; background: var(--c-border); margin: 1.5rem 0; }
+
+  .body-text { font-size: 0.95rem; color: var(--c-text); line-height: 1.7; }
+  .body-text + .body-text { margin-top: 0.75rem; }
+
+  .highlight-box {
+    background: var(--c-tag-bg);
+    border-left: 3px solid var(--c-text);
+    border-radius: 0 8px 8px 0;
+    padding: 1rem 1.25rem;
+    margin: 1.25rem 0;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--c-text);
+  }
+
+  .cols-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+
+  .mini-card {
+    background: var(--c-bg);
+    border: 1px solid var(--c-border);
+    border-radius: 10px;
+    padding: 1rem 1.1rem;
+  }
+
+  .mini-card-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--c-muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .mini-card-title {
+    font-family: var(--f-display);
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--c-text);
+    margin-bottom: 0.4rem;
+  }
+
+  .mini-card-body { font-size: 0.82rem; color: var(--c-muted); line-height: 1.5; }
+
+  .risk-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+
+  .risk-card {
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+    border: 1px solid;
+  }
+
+  .risk-card.high { background: var(--c-risk-high-bg); border-color: var(--c-risk-high-border); }
+  .risk-card.mid  { background: var(--c-mid-bg); border-color: var(--c-mid-border); }
+  .risk-card.low  { background: var(--c-risk-low-bg); border-color: var(--c-risk-low-border); }
+
+  .risk-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+
+  .risk-card.high .risk-label { color: var(--c-risk-high-text); }
+  .risk-card.mid  .risk-label { color: var(--c-mid-text); }
+  .risk-card.low  .risk-label { color: var(--c-risk-low-text); }
+
+  .risk-body { font-size: 0.82rem; color: var(--c-text); line-height: 1.5; }
+
+  .levels {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+
+  .level-item {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--c-border);
+    border-radius: 10px;
+    background: var(--c-bg);
+  }
+
+  .level-badge {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--c-muted);
+    background: var(--c-tag-bg);
+    border-radius: 100px;
+    padding: 3px 10px;
+    white-space: nowrap;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .level-title {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--c-text);
+    margin-bottom: 0.2rem;
+  }
+
+  .level-body { font-size: 0.82rem; color: var(--c-muted); line-height: 1.5; }
+
+  .timeline { display: flex; flex-direction: column; gap: 0; margin-top: 1.25rem; }
+
+  .timeline-item { display: flex; gap: 1rem; align-items: flex-start; }
+
+  .timeline-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 32px;
+    flex-shrink: 0;
+  }
+
+  .timeline-dot {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--c-tag-bg);
+    border: 1.5px solid var(--c-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--c-muted);
+    flex-shrink: 0;
+  }
+
+  .timeline-line {
+    width: 1.5px; flex: 1;
+    background: var(--c-border);
+    min-height: 20px;
+    margin: 2px 0;
+  }
+
+  .timeline-content { padding-bottom: 1.25rem; flex: 1; }
+  .timeline-title { font-size: 0.9rem; font-weight: 500; color: var(--c-text); margin-bottom: 0.2rem; }
+  .timeline-body { font-size: 0.82rem; color: var(--c-muted); line-height: 1.5; }
+
+  .entregable-row { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 1.25rem; }
+
+  .entregable-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: var(--c-bg);
+    border: 1px solid var(--c-border);
+    border-radius: 8px;
+  }
+
+  .entregable-num { font-size: 11px; font-weight: 500; color: var(--c-muted); min-width: 20px; margin-top: 1px; }
+  .entregable-text { font-size: 0.88rem; color: var(--c-text); line-height: 1.5; }
+  .entregable-text strong { font-weight: 500; display: block; margin-bottom: 1px; }
+
+  .big-quote {
+    font-family: var(--f-display);
+    font-size: 1.45rem;
+    font-style: italic;
+    line-height: 1.4;
+    color: var(--c-text);
+    margin: 1.5rem 0 1rem;
+    max-width: 560px;
+  }
+
+  .pill-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.25rem; }
+
+  .pill {
+    background: var(--c-tag-bg);
+    border: 1px solid var(--c-border);
+    border-radius: 100px;
+    padding: 5px 14px;
+    font-size: 0.82rem;
+    color: var(--c-text);
+  }
+
+  .pill.accent { background: var(--c-accent-bg); color: var(--c-accent-text); border-color: var(--c-accent-bg); }
+
+  .cover-meta { display: flex; gap: 1.5rem; margin-top: 2.5rem; flex-wrap: wrap; }
+  .cover-meta-item { font-size: 0.82rem; color: var(--c-muted); }
+  .cover-meta-item span {
+    display: block;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--c-muted);
+    margin-bottom: 2px;
+  }
+
+  .spacer { flex: 1; }
+
+  .demo-box {
+    border: 1px solid var(--c-border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 1.25rem;
+  }
+
+  .demo-row {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    border-bottom: 1px solid var(--c-border);
+  }
+
+  .demo-row:last-child { border-bottom: none; }
+
+  .demo-label {
+    background: var(--c-bg);
+    padding: 0.75rem 1rem;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--c-muted);
+    display: flex;
+    align-items: center;
+    border-right: 1px solid var(--c-border);
+  }
+
+  .demo-text {
+    padding: 0.75rem 1rem;
+    font-size: 0.85rem;
+    color: var(--c-text);
+    line-height: 1.5;
+  }
+
+  .demo-text.wrong { color: var(--c-risk-high-text); background: var(--c-risk-high-bg); }
+  .demo-text.right { color: var(--c-risk-low-text); background: var(--c-risk-low-bg); }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+
+<div id="slides" style="width:100%;max-width:760px;">
+
+  <!-- SLIDE 1: Portada -->
+  <div class="slide active" id="slide-1">
+    <div class="slide-card">
+      <div class="slide-label">Hackaton Civitatis · Propuesta</div>
+      <div class="spacer"></div>
+      <h1 class="display">The Conversation<br><em>Layer</em></h1>
+      <p class="subtitle">Diseñar la voz de Civitatis para cuando el texto lo genera la IA. Antes de que haya presión de roadmap.</p>
+      <div class="cover-meta">
+        <div class="cover-meta-item"><span>Propuesta</span>Ana P. Echegoyen · UX Writing</div>
+        <div class="cover-meta-item"><span>Formato</span>2 días · Talleres de cocreación</div>
+        <div class="cover-meta-item"><span>Equipo</span>Design, Front-end, PM/PO, Engineering, QA</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: El problema -->
+  <div class="slide" id="slide-2">
+    <div class="slide-card">
+      <div class="slide-label">El problema <span class="slide-num">01</span></div>
+      <h2 class="slide-title">Cuando Civitatis implemente IA,<br>el modelo va a producir texto.</h2>
+      <p class="body-text">Ese texto va a llegar al usuario con el nombre de Civitatis encima. Si no hemos decidido antes cómo habla Civitatis cuando el mensaje no lo escribe un humano, el modelo decide por nosotros.</p>
+      <div class="demo-box">
+        <div class="demo-row">
+          <div class="demo-label">Output A</div>
+          <div class="demo-text">¡Hola Raquel! 🎉🎉 Te recomendamos este super tour por Madrid que está petándolo entre nuestros viajeros. ¡No te lo pierdas!</div>
+        </div>
+        <div class="demo-row">
+          <div class="demo-label">Output B</div>
+          <div class="demo-text">Estimada cliente, en base a sus reservas anteriores le sugerimos considerar la siguiente actividad disponible en su destino seleccionado.</div>
+        </div>
+        <div class="demo-row">
+          <div class="demo-label">Output C</div>
+          <div class="demo-text">Hola Raquel, basándonos en tus viajes anteriores, creemos que este tour por el Madrid de los Austrias puede interesarte. 🚀</div>
+        </div>
+      </div>
+      <p class="body-text" style="margin-top:1rem;">Los tres son técnicamente correctos. Solo uno suena a Civitatis. ¿Cuál? ¿Por qué? ¿Cómo se lo explicamos a un modelo?</p>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: La oportunidad -->
+  <div class="slide" id="slide-3">
+    <div class="slide-card">
+      <div class="slide-label">La oportunidad <span class="slide-num">02</span></div>
+      <h2 class="slide-title">Tenemos las reglas.<br>No tenemos el sistema que las hace ejecutables.</h2>
+      <p class="body-text">La UX Writing Guide de Civitatis define con precisión cómo se escribe: formas verbales, tono, terminología oficial, uso de emojis, estructura de mensajes de error. Es una base sólida.</p>
+      <div class="divider"></div>
+      <p class="body-text">El problema es que esas reglas están escritas para humanos. Un modelo de lenguaje necesita instrucciones formuladas de otra manera: explícitas, jerarquizadas y con casos límite resueltos.</p>
+      <div class="highlight-box">
+        Este hackaton traduce las reglas de escritura de Civitatis a un sistema que un modelo puede seguir. No es un taller de IA. Es un taller de diseño de voz para el producto del futuro.
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: Los tres niveles -->
+  <div class="slide" id="slide-4">
+    <div class="slide-card">
+      <div class="slide-label">La propuesta <span class="slide-num">03</span></div>
+      <h2 class="slide-title">Un Voice & Tone Ruleset.<br>Tres niveles de control.</h2>
+      <div class="levels">
+        <div class="level-item">
+          <div class="level-badge">Nivel 1</div>
+          <div>
+            <div class="level-title">Inamovible siempre</div>
+            <div class="level-body">Reglas que nunca pueden romperse en ningún output generado. CTA en infinitivo. Nunca "error" o "problema". Segunda persona del singular. Sin emojis en mensajes críticos.</div>
+          </div>
+        </div>
+        <div class="level-item">
+          <div class="level-badge">Nivel 2</div>
+          <div>
+            <div class="level-title">Adaptable con restricciones</div>
+            <div class="level-body">Elementos que pueden variar dentro de un rango definido. El tono puede ser más evocador o más directo, pero nunca informal hasta perder profesionalidad. La longitud se adapta al canal, con límites por componente.</div>
+          </div>
+        </div>
+        <div class="level-item">
+          <div class="level-badge">Nivel 3</div>
+          <div>
+            <div class="level-title">Libre dentro del patrón</div>
+            <div class="level-body">Elementos que el modelo puede decidir sin restricción si respeta los niveles 1 y 2. Selección de actividades, orden de argumentos, adjetivos dentro del rango permitido.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: Mapa de riesgos -->
+  <div class="slide" id="slide-5">
+    <div class="slide-card">
+      <div class="slide-label">El mapa de riesgos <span class="slide-num">04</span></div>
+      <h2 class="slide-title">No todos los touch points<br>tienen el mismo riesgo.</h2>
+      <p class="body-text">El día 1 construimos juntos el mapa. Estos son los touch points donde el texto podría ser dinámico en Civitatis y lo que está en juego en cada uno.</p>
+      <div class="risk-grid">
+        <div class="risk-card high">
+          <div class="risk-label">Riesgo alto</div>
+          <div class="risk-body">Mensajes post-cancelación. Respuestas automáticas en SAC. Comunicación de cambios en reserva.</div>
+        </div>
+        <div class="risk-card high">
+          <div class="risk-label">Riesgo alto</div>
+          <div class="risk-body">Notificaciones push por comportamiento. Recordatorios antes de una actividad. Mensajes de urgencia o disponibilidad.</div>
+        </div>
+        <div class="risk-card mid">
+          <div class="risk-label">Riesgo medio</div>
+          <div class="risk-body">Recomendaciones personalizadas en home. WoW moments post-reserva. Emails de bienvenida personalizados.</div>
+        </div>
+        <div class="risk-card mid">
+          <div class="risk-label">Riesgo medio</div>
+          <div class="risk-body">Descripciones de actividades adaptadas al perfil. Sugerencias de destino por geolocalización.</div>
+        </div>
+        <div class="risk-card low">
+          <div class="risk-label">Riesgo bajo</div>
+          <div class="risk-body">Textos inspiracionales en landing. Títulos de sección personalizados. Mensajes de éxito genéricos.</div>
+        </div>
+        <div class="risk-card low">
+          <div class="risk-label">Riesgo bajo</div>
+          <div class="risk-body">Sugerencias de búsqueda. Textos de estado vacío personalizados. Etiquetas de categoría dinámicas.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: Agenda día 1 -->
+  <div class="slide" id="slide-6">
+    <div class="slide-card">
+      <div class="slide-label">Agenda <span class="slide-num">05</span></div>
+      <h2 class="slide-title">Día 1 · Definición del problema<br>y de la voz inamovible</h2>
+      <div class="timeline" style="margin-top:1.25rem;">
+        <div class="timeline-item">
+          <div class="timeline-left"><div class="timeline-dot">1</div><div class="timeline-line"></div></div>
+          <div class="timeline-content">
+            <div class="timeline-title">09:00 — Apertura: la demostración</div>
+            <div class="timeline-body">Tres outputs de IA para el mismo caso de uso de Civitatis. Una pregunta: ¿cuál suena a Civitatis? El hackaton existe para poder responderla con criterio.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-left"><div class="timeline-dot">2</div><div class="timeline-line"></div></div>
+          <div class="timeline-content">
+            <div class="timeline-title">09:30 — Taller 1 · Mapa de touch points dinámicos</div>
+            <div class="timeline-body">Grupos mixtos. Para cada touch point: qué texto se generaría, qué riesgo tiene si el tono falla y qué regla de la guía ya lo cubre.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-left"><div class="timeline-dot">3</div><div class="timeline-line"></div></div>
+          <div class="timeline-content">
+            <div class="timeline-title">10:45 — Taller 2 · Qué nunca puede variar</div>
+            <div class="timeline-body">El taller más estratégico. Construimos los tres niveles: inamovible, adaptable con restricciones y libre dentro del patrón. Esto es el núcleo del sistema.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-left"><div class="timeline-dot">4</div><div class="timeline-line"></div></div>
+          <div class="timeline-content">
+            <div class="timeline-title">12:00 — Taller 3 · Mapa de riesgos</div>
+            <div class="timeline-body">Grupos por nivel de riesgo. Para cada touch point crítico: qué puede ir mal, cuál es el coste del fallo y qué regla lo previene.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-left"><div class="timeline-dot">5</div></div>
+          <div class="timeline-content">
+            <div class="timeline-title">14:30 — Puesta en común y selección del piloto</div>
+            <div class="timeline-body">Elegimos dos touch points para el día 2: uno de alto riesgo, uno de impacto directo en conversión. Acordamos el formato del ruleset.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: Agenda día 2 -->
+  <div class="slide" id="slide-7">
+    <div class="slide-card">
+      <div class="slide-label">Agenda <span class="slide-num">06</span></div>
+      <h2 class="slide-title">Día 2 · Construcción del ruleset<br>y prueba de estrés</h2>
+      <div class="timeline" style="margin-top:1.25rem;">
+        <div class="timeline-item">
+          <div class="timeline-left"><div class="timeline-dot">1</div><div class="timeline-line"></div></div>
+          <div class="timeline-content">
+            <div class="timeline-title">09:15 — Construcción del Voice & Tone Ruleset v1</div>
+            <div class="timeline-body">Dos grupos, uno por touch point piloto. Cada grupo documenta reglas, restricciones, casos prohibidos y el prompt de referencia que traduce todo eso a instrucciones para un modelo.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-left"><div class="timeline-dot">2</div><div class="timeline-line"></div></div>
+          <div class="timeline-content">
+            <div class="timeline-title">11:15 — Prueba de estrés</div>
+            <div class="timeline-body">Diez casos extremos diseñados para romper el ruleset: dato ausente, tono límite, ambigüedad cultural, longitud extrema, acumulación de variables. Si el sistema falla aquí, falla en producción.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-left"><div class="timeline-dot">3</div><div class="timeline-line"></div></div>
+          <div class="timeline-content">
+            <div class="timeline-title">13:30 — Protocolo de auditoría</div>
+            <div class="timeline-body">Quién audita y cuándo. Qué se mide. Árbol de decisión cuando el modelo falla. Cómo evoluciona el ruleset sin que nadie lo rompa sin querer.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-left"><div class="timeline-dot">4</div></div>
+          <div class="timeline-content">
+            <div class="timeline-title">14:30 — Presentación y decisiones de continuidad</div>
+            <div class="timeline-body">Dónde vive el ruleset. Quién valida los prompts en producción. Cuándo se activa el primer piloto real. Sin fecha, el sistema no existe.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8: Entregables -->
+  <div class="slide" id="slide-8">
+    <div class="slide-card">
+      <div class="slide-label">Resultado <span class="slide-num">07</span></div>
+      <h2 class="slide-title">Al terminar el día 2,<br>el equipo sale con esto.</h2>
+      <div class="entregable-row">
+        <div class="entregable-item">
+          <div class="entregable-num">01</div>
+          <div class="entregable-text"><strong>Núcleo de voz inamovible de Civitatis</strong>Para outputs dinámicos. Tres niveles. Con justificación de cada regla.</div>
+        </div>
+        <div class="entregable-item">
+          <div class="entregable-num">02</div>
+          <div class="entregable-text"><strong>Mapa de touch points dinámicos</strong>Con su nivel de riesgo y las reglas asociadas a cada uno.</div>
+        </div>
+        <div class="entregable-item">
+          <div class="entregable-num">03</div>
+          <div class="entregable-text"><strong>Voice & Tone Ruleset v1</strong>Para dos touch points piloto. Con prompts de referencia listos para usar.</div>
+        </div>
+        <div class="entregable-item">
+          <div class="entregable-num">04</div>
+          <div class="entregable-text"><strong>Protocolo de auditoría</strong>Métricas, árbol de decisión y proceso de evolución del ruleset.</div>
+        </div>
+        <div class="entregable-item">
+          <div class="entregable-num">05</div>
+          <div class="entregable-text"><strong>Decisiones de implementación</strong>Dónde vive, quién valida, cuándo se activa el primer piloto.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 9: Cierre -->
+  <div class="slide" id="slide-9">
+    <div class="slide-card">
+      <div class="slide-label">Por qué ahora <span class="slide-num">08</span></div>
+      <div class="spacer"></div>
+      <div class="big-quote">"El texto generado por IA en Civitatis no es responsabilidad del modelo. Es responsabilidad del equipo que diseñó las reglas que el modelo sigue."</div>
+      <div class="divider"></div>
+      <p class="body-text">Ahora no hay presión de roadmap. Tenemos tiempo para hacerlo bien. En seis meses puede que no.</p>
+      <p class="body-text" style="margin-top:0.75rem;">El equipo técnico ya sabe qué es un LLM. Lo que falta es decidir qué le vamos a pedir que haga con la voz de Civitatis. Esa decisión es de producto. Y hay que tomarla antes de implementar.</p>
+      <div class="pill-row" style="margin-top:2rem;">
+        <div class="pill accent">Ana P. Echegoyen · UX Writing</div>
+        <div class="pill">Hackaton · Finales de mes</div>
+      </div>
+      <div class="spacer"></div>
+    </div>
+  </div>
+
+</div>
+
+<nav class="nav">
+  <button id="prev" disabled>← Anterior</button>
+  <span class="nav-counter" id="counter">1 / 9</span>
+  <button id="next">Siguiente →</button>
+</nav>
+
+<script>
+  const total = 9;
+  let current = 1;
+
+  function goTo(n) {
+    document.getElementById('slide-' + current).classList.remove('active');
+    current = n;
+    document.getElementById('slide-' + current).classList.add('active');
+    document.getElementById('counter').textContent = current + ' / ' + total;
+    document.getElementById('prev').disabled = current === 1;
+    document.getElementById('next').disabled = current === total;
+    document.getElementById('progress').style.width = ((current / total) * 100) + '%';
+  }
+
+  document.getElementById('prev').addEventListener('click', () => { if (current > 1) goTo(current - 1); });
+  document.getElementById('next').addEventListener('click', () => { if (current < total) goTo(current + 1); });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { if (current < total) goTo(current + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { if (current > 1) goTo(current - 1); }
+  });
+
+  goTo(1);
+</script>
+</body>
+</html>
