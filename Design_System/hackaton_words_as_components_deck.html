@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Words as Components · Hackaton Civitatis</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --c-bg: #FAFAF8;
+    --c-surface: #FFFFFF;
+    --c-border: #E8E6DF;
+    --c-text: #1A1917;
+    --c-muted: #7A7870;
+    --c-accent: #1A1917;
+    --c-accent-light: #F0EDE6;
+    --c-red: #C84B2F;
+    --c-green: #2D7A4F;
+    --c-amber: #B87318;
+    --c-tag-bg: #EDEAE2;
+    --f-display: 'DM Serif Display', Georgia, serif;
+    --f-body: 'DM Sans', system-ui, sans-serif;
+  }
+
+  body {
+    font-family: var(--f-body);
+    background: var(--c-bg);
+    color: var(--c-text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: var(--c-text);
+    transition: width 0.3s ease;
+    z-index: 100;
+  }
+
+  .nav {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: 100px;
+    padding: 0.5rem 1.25rem;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+
+  .nav button {
+    font-family: var(--f-body);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--c-text);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.4rem 0.8rem;
+    border-radius: 100px;
+    transition: background 0.15s;
+  }
+
+  .nav button:hover { background: var(--c-tag-bg); }
+  .nav button:disabled { color: var(--c-muted); cursor: default; background: none; }
+
+  .nav-counter {
+    font-size: 12px;
+    color: var(--c-muted);
+    min-width: 48px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .slide {
+    display: none;
+    width: 100%;
+    max-width: 760px;
+    min-height: 480px;
+    animation: fadeIn 0.25s ease;
+  }
+
+  .slide.active { display: flex; flex-direction: column; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .slide-card {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: 16px;
+    padding: 3rem 3.5rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .slide-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--c-muted);
+    margin-bottom: 2rem;
+  }
+
+  .slide-num {
+    display: inline-block;
+    background: var(--c-tag-bg);
+    color: var(--c-muted);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 100px;
+    margin-left: 8px;
+  }
+
+  h1.display {
+    font-family: var(--f-display);
+    font-size: 3.2rem;
+    line-height: 1.1;
+    color: var(--c-text);
+    margin-bottom: 1.5rem;
+    font-weight: 400;
+  }
+
+  h1.display em {
+    font-style: italic;
+    color: var(--c-muted);
+  }
+
+  h2.slide-title {
+    font-family: var(--f-display);
+    font-size: 2rem;
+    font-weight: 400;
+    line-height: 1.2;
+    color: var(--c-text);
+    margin-bottom: 1.5rem;
+  }
+
+  .subtitle {
+    font-size: 1.05rem;
+    color: var(--c-muted);
+    line-height: 1.6;
+    max-width: 540px;
+  }
+
+  .tag {
+    display: inline-block;
+    background: var(--c-tag-bg);
+    color: var(--c-muted);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 100px;
+    margin-bottom: 1.5rem;
+  }
+
+  .divider {
+    width: 40px;
+    height: 2px;
+    background: var(--c-border);
+    margin: 1.5rem 0;
+  }
+
+  .body-text {
+    font-size: 0.95rem;
+    color: var(--c-text);
+    line-height: 1.7;
+  }
+
+  .body-text + .body-text { margin-top: 0.75rem; }
+
+  .highlight-box {
+    background: var(--c-tag-bg);
+    border-left: 3px solid var(--c-text);
+    border-radius: 0 8px 8px 0;
+    padding: 1rem 1.25rem;
+    margin: 1.25rem 0;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--c-text);
+  }
+
+  .cols-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-top: 1.25rem;
+  }
+
+  .cols-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+
+  .mini-card {
+    background: var(--c-bg);
+    border: 1px solid var(--c-border);
+    border-radius: 10px;
+    padding: 1rem 1.1rem;
+  }
+
+  .mini-card-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--c-muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .mini-card-title {
+    font-family: var(--f-display);
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--c-text);
+    margin-bottom: 0.4rem;
+  }
+
+  .mini-card-body {
+    font-size: 0.82rem;
+    color: var(--c-muted);
+    line-height: 1.5;
+  }
+
+  .bad-good {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+
+  .bad, .good {
+    border-radius: 10px;
+    padding: 1rem 1.1rem;
+  }
+
+  .bad {
+    background: #FEF2EE;
+    border: 1px solid #F5C4B3;
+  }
+
+  .good {
+    background: #EAF3DE;
+    border: 1px solid #C0DD97;
+  }
+
+  .bad-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--c-red);
+    margin-bottom: 0.5rem;
+  }
+
+  .good-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--c-green);
+    margin-bottom: 0.5rem;
+  }
+
+  .bad-text, .good-text {
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--c-text);
+  }
+
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-top: 1.25rem;
+  }
+
+  .timeline-item {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+
+  .timeline-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 32px;
+    flex-shrink: 0;
+  }
+
+  .timeline-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--c-tag-bg);
+    border: 1.5px solid var(--c-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--c-muted);
+    flex-shrink: 0;
+  }
+
+  .timeline-line {
+    width: 1.5px;
+    flex: 1;
+    background: var(--c-border);
+    min-height: 20px;
+    margin: 2px 0;
+  }
+
+  .timeline-content {
+    padding-bottom: 1.25rem;
+    flex: 1;
+  }
+
+  .timeline-title {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--c-text);
+    margin-bottom: 0.2rem;
+  }
+
+  .timeline-body {
+    font-size: 0.82rem;
+    color: var(--c-muted);
+    line-height: 1.5;
+  }
+
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+
+  .pill {
+    background: var(--c-tag-bg);
+    border: 1px solid var(--c-border);
+    border-radius: 100px;
+    padding: 5px 14px;
+    font-size: 0.82rem;
+    color: var(--c-text);
+  }
+
+  .pill.accent {
+    background: var(--c-text);
+    color: var(--c-surface);
+    border-color: var(--c-text);
+  }
+
+  .big-quote {
+    font-family: var(--f-display);
+    font-size: 1.45rem;
+    font-style: italic;
+    line-height: 1.4;
+    color: var(--c-text);
+    margin: 1.5rem 0 1rem;
+    max-width: 560px;
+  }
+
+  .entregable-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+  }
+
+  .entregable-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: var(--c-bg);
+    border: 1px solid var(--c-border);
+    border-radius: 8px;
+  }
+
+  .entregable-num {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--c-muted);
+    min-width: 20px;
+    margin-top: 1px;
+  }
+
+  .entregable-text {
+    font-size: 0.88rem;
+    color: var(--c-text);
+    line-height: 1.5;
+  }
+
+  .entregable-text strong {
+    font-weight: 500;
+    display: block;
+    margin-bottom: 1px;
+  }
+
+  .cover-meta {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+    flex-wrap: wrap;
+  }
+
+  .cover-meta-item {
+    font-size: 0.82rem;
+    color: var(--c-muted);
+  }
+
+  .cover-meta-item span {
+    display: block;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--c-muted);
+    margin-bottom: 2px;
+  }
+
+  .spacer { flex: 1; }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+
+<div id="slides" style="width:100%;max-width:760px;">
+
+  <!-- SLIDE 1: Portada -->
+  <div class="slide active" id="slide-1">
+    <div class="slide-card">
+      <div class="slide-label">Hackaton Civitatis · Propuesta</div>
+      <div class="spacer"></div>
+      <h1 class="display">Words as<br><em>Components</em></h1>
+      <p class="subtitle">El texto como parte del Design System. No como resultado del diseño, sino como punto de partida.</p>
+      <div class="cover-meta">
+        <div class="cover-meta-item"><span>Propuesta</span>Ana P. Echegoyen · UX Writing</div>
+        <div class="cover-meta-item"><span>Formato</span>2 días · Talleres de cocreación</div>
+        <div class="cover-meta-item"><span>Equipo</span>Design, Front-end, PM/PO, Engineering, QA</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: El problema -->
+  <div class="slide" id="slide-2">
+    <div class="slide-card">
+      <div class="slide-label">El problema <span class="slide-num">01</span></div>
+      <h2 class="slide-title">El texto es la última decisión.<br>Y la toma quien está más cerca.</h2>
+      <div class="bad-good">
+        <div class="bad">
+          <div class="bad-label">Lo que pasa ahora</div>
+          <div class="bad-text">Cada vez que se implementa un botón, un modal o un error, alguien decide qué texto lleva. Sin criterio documentado. Sin patrón. Sin revisión.</div>
+        </div>
+        <div class="good">
+          <div class="good-label">Lo que queremos</div>
+          <div class="good-text">El componente lleva el texto consigo. Documentado, versionado y accesible para todos los perfiles. Como cualquier otra especificación.</div>
+        </div>
+      </div>
+      <div class="highlight-box" style="margin-top:1.5rem;">
+        Este hackaton no es sobre escritura. Es sobre eliminar una fuente de deuda técnica y de deuda de producto al mismo tiempo.
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: La oportunidad -->
+  <div class="slide" id="slide-3">
+    <div class="slide-card">
+      <div class="slide-label">La oportunidad <span class="slide-num">02</span></div>
+      <h2 class="slide-title">Tenemos componentes.<br>No tenemos el texto que va dentro.</h2>
+      <p class="body-text">Los fronts trabajan con una librería de componentes sin documentación formal de texto. Eso significa que el mismo componente puede tener textos distintos según quién lo implemente, en qué momento y con qué criterio.</p>
+      <div class="divider"></div>
+      <p class="body-text">Civitatis tiene ya una UX Writing Guide con reglas claras de forma verbal, tono y ortotipografía. El paso natural es integrar esas reglas en el sistema de componentes, donde se toman las decisiones reales.</p>
+      <div class="pill-row">
+        <div class="pill accent">Infinitivo en CTAs</div>
+        <div class="pill accent">Gerundio en carga</div>
+        <div class="pill accent">Participio en modales</div>
+        <div class="pill">Sin punto en botones</div>
+        <div class="pill">Máximo 1 emoji</div>
+        <div class="pill">Empático en errores</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: La propuesta -->
+  <div class="slide" id="slide-4">
+    <div class="slide-card">
+      <div class="slide-label">La propuesta <span class="slide-num">03</span></div>
+      <h2 class="slide-title">Un Content System.<br>Construido en dos días, con todos.</h2>
+      <p class="body-text">No es un documento de texto. Es una capa de contenido integrada en el sistema de diseño. Cada componente lleva su especificación de texto, igual que lleva su color, su tamaño o su comportamiento en hover.</p>
+      <div class="cols-3" style="margin-top:1.5rem;">
+        <div class="mini-card">
+          <div class="mini-card-label">Categoría A</div>
+          <div class="mini-card-title">Texto fijo</div>
+          <div class="mini-card-body">Siempre el mismo texto, sin excepciones. Botones de confirmación, estados de carga, mensajes de éxito.</div>
+        </div>
+        <div class="mini-card">
+          <div class="mini-card-label">Categoría B</div>
+          <div class="mini-card-title">Texto con variables</div>
+          <div class="mini-card-body">Estructura fija, contenido dinámico. Notificaciones push, personalizaciones, WoW moments.</div>
+        </div>
+        <div class="mini-card">
+          <div class="mini-card-label">Categoría C</div>
+          <div class="mini-card-title">Texto con patrón</div>
+          <div class="mini-card-body">No hay un texto único, pero sí hay un patrón documentable. Mensajes de error, tooltips, warnings.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: Agenda día 1 -->
+  <div class="slide" id="slide-5">
+    <div class="slide-card">
+      <div class="slide-label">Agenda <span class="slide-num">04</span></div>
+      <h2 class="slide-title">Día 1 · Diagnóstico y sistema</h2>
+      <div class="timeline" style="margin-top:1.25rem;">
+        <div class="timeline-item">
+          <div class="timeline-left"><div class="timeline-dot">1</div><div class="timeline-line"></div></div>
+          <div class="timeline-content">
+            <div class="timeline-title">09:00 — Apertura y encuadre</div>
+            <div class="timeline-body">El problema real. Tres pantallas de Civitatis con inconsistencias visibles. Un mensaje: el texto no es el último paso, es parte del componente.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-left"><div class="timeline-dot">2</div><div class="timeline-line"></div></div>
+          <div class="timeline-content">
+            <div class="timeline-title">09:30 — Taller 1 · Inventario de componentes</div>
+            <div class="timeline-body">Grupos mixtos (front + diseñador + PM). Mapean qué texto lleva cada componente hoy, quién lo decide y dónde genera fricción.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-left"><div class="timeline-dot">3</div><div class="timeline-line"></div></div>
+          <div class="timeline-content">
+            <div class="timeline-title">10:45 — Taller 2 · Taxonomía A/B/C</div>
+            <div class="timeline-body">Sesión conjunta. Clasificamos todos los componentes en las tres categorías. Esto es la columna vertebral del sistema.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-left"><div class="timeline-dot">4</div><div class="timeline-line"></div></div>
+          <div class="timeline-content">
+            <div class="timeline-title">12:00 — Taller 3 · Arquitectura</div>
+            <div class="timeline-body">Grupos por categoría. Cada uno documenta su bloque: texto, forma verbal, variantes, restricciones.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-left"><div class="timeline-dot">5</div></div>
+          <div class="timeline-content">
+            <div class="timeline-title">14:30 — Puesta en común y selección del piloto</div>
+            <div class="timeline-body">Elegimos 5–8 componentes prioritarios. Decidimos formato y dónde vive el sistema. El equipo lo nombra.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: Agenda día 2 -->
+  <div class="slide" id="slide-6">
+    <div class="slide-card">
+      <div class="slide-label">Agenda <span class="slide-num">05</span></div>
+      <h2 class="slide-title">Día 2 · Construcción y piloto</h2>
+      <div class="timeline" style="margin-top:1.25rem;">
+        <div class="timeline-item">
+          <div class="timeline-left"><div class="timeline-dot">1</div><div class="timeline-line"></div></div>
+          <div class="timeline-content">
+            <div class="timeline-title">09:15 — Construcción del bloque piloto</div>
+            <div class="timeline-body">Cada grupo documenta sus componentes asignados con la estructura completa: texto, forma verbal, variantes, qué nunca debe aparecer, ejemplo correcto vs. incorrecto.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-left"><div class="timeline-dot">2</div><div class="timeline-line"></div></div>
+          <div class="timeline-content">
+            <div class="timeline-title">11:15 — Revisión cruzada</div>
+            <div class="timeline-body">Cada grupo evalúa la documentación de otro. La pregunta clave: ¿puedo implementar esto sin preguntar nada más? Si no, ¿qué falta?</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-left"><div class="timeline-dot">3</div><div class="timeline-line"></div></div>
+          <div class="timeline-content">
+            <div class="timeline-title">13:30 — Implementación simbólica</div>
+            <div class="timeline-body">Fronts y diseñadores integran uno o dos componentes en la herramienta real. No todo, lo suficiente para demostrar que el sistema funciona en producción.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-left"><div class="timeline-dot">4</div></div>
+          <div class="timeline-content">
+            <div class="timeline-title">14:30 — Presentación y decisiones de continuidad</div>
+            <div class="timeline-body">Dónde vive el sistema. Quién lo mantiene. Cómo crece: el texto es parte del definition of done a partir de ahora.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: Entregables -->
+  <div class="slide" id="slide-7">
+    <div class="slide-card">
+      <div class="slide-label">Resultado <span class="slide-num">06</span></div>
+      <h2 class="slide-title">Al terminar el día 2,<br>el equipo sale con esto.</h2>
+      <div class="entregable-row">
+        <div class="entregable-item">
+          <div class="entregable-num">01</div>
+          <div class="entregable-text"><strong>Inventario completo de componentes con texto</strong>Clasificados en A, B y C. Con su fuente de fricción identificada.</div>
+        </div>
+        <div class="entregable-item">
+          <div class="entregable-num">02</div>
+          <div class="entregable-text"><strong>Content System piloto</strong>5–8 componentes completamente documentados y listos para usar.</div>
+        </div>
+        <div class="entregable-item">
+          <div class="entregable-num">03</div>
+          <div class="entregable-text"><strong>Implementación simbólica</strong>Al menos un componente integrado en la herramienta real del equipo.</div>
+        </div>
+        <div class="entregable-item">
+          <div class="entregable-num">04</div>
+          <div class="entregable-text"><strong>Hoja de ruta de 6 semanas</strong>Con los componentes pendientes priorizados y los responsables asignados.</div>
+        </div>
+        <div class="entregable-item">
+          <div class="entregable-num">05</div>
+          <div class="entregable-text"><strong>Decisiones de gobernanza</strong>Dónde vive, quién lo mantiene, cómo crece. Acordado y documentado.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8: Cierre -->
+  <div class="slide" id="slide-8">
+    <div class="slide-card">
+      <div class="slide-label">Por qué ahora <span class="slide-num">07</span></div>
+      <div class="spacer"></div>
+      <div class="big-quote">"El texto no es el último paso.<br>Es parte del componente."</div>
+      <div class="divider"></div>
+      <p class="body-text">Los referentes que lo hacen: Atlassian, Shopify, IBM Carbon. Equipos que decidieron en algún momento que el lenguaje es infraestructura de producto.</p>
+      <p class="body-text" style="margin-top:0.75rem;">En Civitatis tenemos las reglas. Tenemos la guía. Tenemos el equipo. Solo nos falta el sistema que lo conecta todo.</p>
+      <div class="pill-row" style="margin-top:2rem;">
+        <div class="pill accent">Ana P. Echegoyen · UX Writing</div>
+        <div class="pill">Hackaton · Finales de mes</div>
+      </div>
+      <div class="spacer"></div>
+    </div>
+  </div>
+
+</div>
+
+<nav class="nav">
+  <button id="prev" disabled>← Anterior</button>
+  <span class="nav-counter" id="counter">1 / 8</span>
+  <button id="next">Siguiente →</button>
+</nav>
+
+<script>
+  const total = 8;
+  let current = 1;
+
+  function goTo(n) {
+    document.getElementById('slide-' + current).classList.remove('active');
+    current = n;
+    document.getElementById('slide-' + current).classList.add('active');
+    document.getElementById('counter').textContent = current + ' / ' + total;
+    document.getElementById('prev').disabled = current === 1;
+    document.getElementById('next').disabled = current === total;
+    document.getElementById('progress').style.width = ((current / total) * 100) + '%';
+  }
+
+  document.getElementById('prev').addEventListener('click', () => { if (current > 1) goTo(current - 1); });
+  document.getElementById('next').addEventListener('click', () => { if (current < total) goTo(current + 1); });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { if (current < total) goTo(current + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { if (current > 1) goTo(current - 1); }
+  });
+
+  goTo(1);
+</script>
+</body>
+</html>
