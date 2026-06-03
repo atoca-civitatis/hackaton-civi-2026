@@ -3,458 +3,723 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>PRD — Ítaca · Asistente de Contenido y UX de Civitatis</title>
+<title>Ítaca — PRD · Asistente de Contenido y UX de Civitatis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <style>
-  /* ============================================================
-     Odisea Design System — tokens (@civitatis/ds-tokens, light)
-     ============================================================ */
-  :root {
-    /* Color — semantic */
-    --background: #ffffff;
-    --foreground: #333333;
-    --foreground-light: #666666;
-    --foreground-lighter: #8c8c8c;
-    --foreground-negative: #ffffff;
-    --primary: #ea0558;
-    --primary-foreground: #ffffff;
-    --primary-hover: #c2044b;
-    --primary-dark: #c2044b;
-    --primary-light: #ffeaf1;
-    --muted: #f7f7f7;
-    --muted-foreground: #8c8c8c;
-    --border: #eaeaea;
-    --warning: #f8c316;
-    --warning-light: #fff9e1;
-    --warning-icon: #d6771a;
-    --warning-dark: #8f4c13;
-    --success: #00825b;
-    --success-light: #ecfbf4;
-    --success-dark: #075e45;
-    --info: #098ac3;
-    --info-light: #f2fafd;
-    --info-fg: #055a80;
-    --destructive: #c53f37;
+/* ════════════════════════════════════════════════════════════
+   Canon export-one-page-html · Odisea / Civitatis
+   ════════════════════════════════════════════════════════════ */
+:root {
+  /* ── Brand (Pink — the only accent that does heavy lifting) */
+  --primary:            #EA0558;
+  --primary-hover:      #C2044B;
+  --primary-light:      #FFEAF1;
+  --primary-pink-light: #FF80B0;
 
-    /* Radius */
-    --radius-default: 0.25rem;
-    --radius-lg: 0.5rem;
-    --radius-xl: 1rem;
-    --radius-pill: 62.5rem;
+  /* ── Neutrals */
+  --neutral-50:  #FFFFFF; --neutral-100: #F7F7F7; --neutral-200: #EAEAEA;
+  --neutral-300: #CFCFCF; --neutral-500: #8C8C8C; --neutral-600: #666666;
+  --neutral-800: #333333;
 
-    /* Spacing — base 4px */
-    --spacing-05: 2px;  --spacing-1: 4px;   --spacing-15: 6px;
-    --spacing-2: 8px;   --spacing-3: 12px;  --spacing-4: 16px;
-    --spacing-5: 20px;  --spacing-6: 24px;  --spacing-8: 32px;
-    --spacing-10: 40px; --spacing-12: 48px; --spacing-16: 64px;
-    --spacing-20: 80px;
-  }
+  /* ── Semantic surfaces */
+  --background: #FFFFFF;
+  --surface: #F7F7F7;
+  --surface-muted: #F7F7F7;
+  --surface-muted-dark: #EAEAEA;
+  --foreground: #333333;
+  --foreground-light: #666666;
+  --foreground-lighter: #8C8C8C;
+  --border: #CFCFCF;
+  --line: #EAEAEA;
+  --card: #FFFFFF;
+  --overlay: rgba(0,0,0,0.03);
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  /* ── Semantic accents */
+  --success: #00825B; --success-light: #ECFBF4; --success-surface: #DAFAEB;
+  --error:   #C53F37; --error-light:   #FFF6F7; --error-icon: #E74A41;
+  --warning: #F8C316; --warning-light: #FFF9E1; --warning-icon: #D6771A; --warning-dark: #8F4C13;
+  --info:    #098AC3; --info-light:    #F2FAFD; --info-fg: #055A80;
+  --purple:  #812584; --purple-light:  #F1DDF2;
 
-  body {
-    font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
-    background: var(--muted);
-    color: var(--foreground);
-    font-size: 16px;       /* Body */
-    line-height: 24px;
-    -webkit-font-smoothing: antialiased;
-  }
+  /* ── Elevations */
+  --elevation-sm: 0 2px 8px  0 rgba(0,0,0,.10);
+  --elevation-md: 0 4px 16px 0 rgba(0,0,0,.10);
+  --elevation-lg: 0 4px 32px 0 rgba(0,0,0,.10);
 
-  .page {
-    max-width: 1040px;
-    margin: 0 auto;
-    padding: var(--spacing-10) var(--spacing-6) var(--spacing-20);
-  }
+  /* ── Radius */
+  --radius-default: 4px; --radius-lg: 8px; --radius-xl: 16px; --radius-pill: 999px;
 
-  /* ---- Typography (escala Odisea) ---- */
-  h1 { font-size: 48px; line-height: 56px; font-weight: 700; letter-spacing: -0.5px; } /* H1 Bold */
-  h2 { font-size: 30px; line-height: 40px; font-weight: 600; }   /* H3 size, Semibold */
-  h3 { font-size: 22px; line-height: 28px; font-weight: 600; }   /* H4 Semibold */
-  h4 { font-size: 18px; line-height: 24px; font-weight: 600; }   /* H5 Semibold */
-  .body-lg   { font-size: 18px; line-height: 24px; font-weight: 400; }
-  .body-sm   { font-size: 14px; line-height: 20px; }
-  .caption   { font-size: 12px; line-height: 16px; color: var(--foreground-light); }
-  .overline  {
-    font-size: 10px; line-height: 14px; font-weight: 600;
-    text-transform: uppercase; letter-spacing: 1.5px;
-    color: var(--primary);
-  }
+  /* ── Spacing — semántica */
+  --space-xs: 4px; --space-sm: 8px; --space-md: 12px; --space-lg: 16px;
+  --space-xl: 24px; --space-2xl: 32px; --space-3xl: 48px; --space-4xl: 64px; --space-5xl: 80px;
 
-  /* ---- Header ---- */
-  header.hero {
-    background: var(--background);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-xl);
-    padding: var(--spacing-12) var(--spacing-10);
-    margin-bottom: var(--spacing-8);
-    position: relative;
-    overflow: hidden;
-  }
-  header.hero::before {
-    content: "";
-    position: absolute; inset: 0 0 auto 0; height: 4px;
-    background: var(--primary);
-  }
-  .hero-grid { display: flex; gap: var(--spacing-8); align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
-  .hero h1 span { color: var(--primary); }
-  .hero .subtitle { color: var(--foreground-light); margin-top: var(--spacing-3); max-width: 560px; }
+  /* ── Spacing — numérica (alias) */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px;
+  --s6: 24px; --s8: 32px; --s10: 40px; --s12: 48px; --s16: 64px;
 
-  .meta-card {
-    background: var(--muted);
-    border-radius: var(--radius-lg);
-    padding: var(--spacing-5) var(--spacing-6);
-    min-width: 280px;
-    display: grid; gap: var(--spacing-3);
-  }
-  .meta-row { display: flex; justify-content: space-between; gap: var(--spacing-4); font-size: 14px; line-height: 20px; }
-  .meta-row dt { color: var(--foreground-light); font-weight: 400; }
-  .meta-row dd { font-weight: 600; text-align: right; }
+  /* ── Type */
+  --font: "Montserrat", "Inter", "Helvetica Neue", sans-serif;
+  --mono: "JetBrains Mono", monospace;
 
-  /* ---- Badges ---- */
-  .badge {
-    display: inline-flex; align-items: center; gap: var(--spacing-1);
-    font-size: 12px; line-height: 16px; font-weight: 600;
-    padding: var(--spacing-05) var(--spacing-3);
-    border-radius: var(--radius-pill);
-  }
-  .badge-success { background: var(--success-light); color: var(--success-dark); }
-  .badge-warning { background: var(--warning-light); color: var(--warning-dark); }
-  .badge-info    { background: var(--info-light);    color: var(--info-fg); }
-  .badge-primary { background: var(--primary-light); color: var(--primary-dark); }
+  /* ── Motion */
+  --duration-fast: 150ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
 
-  /* ---- Sections / cards ---- */
-  section {
-    background: var(--background);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-xl);
-    padding: var(--spacing-8) var(--spacing-10);
-    margin-bottom: var(--spacing-8);
-  }
-  section > .overline { display: block; margin-bottom: var(--spacing-2); }
-  section h2 { margin-bottom: var(--spacing-5); }
-  section p + p { margin-top: var(--spacing-3); }
+/* ── Reset base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  font-family: var(--font);
+  background: var(--background);
+  color: var(--foreground-light);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.6;
+}
+::selection { background: var(--primary-light); color: var(--foreground); }
+h1, h2, h3, h4, h5 { color: var(--foreground); text-wrap: balance; }
+p, li, blockquote { text-wrap: pretty; }
+strong { color: var(--foreground); }
 
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-6); }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-6); }
-  @media (max-width: 760px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+/* ── Layout ── */
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 40px; }
+section { padding: 76px 0; }
+section.alt { background: var(--surface); }
 
-  .card {
-    background: var(--muted);
-    border-radius: var(--radius-lg);
-    padding: var(--spacing-5) var(--spacing-6);
-  }
-  .card h4 { margin-bottom: var(--spacing-2); }
-  .card p  { font-size: 14px; line-height: 20px; color: var(--foreground-light); }
-  .card.highlight { background: var(--primary-light); }
-  .card.highlight h4 { color: var(--primary-dark); }
+.section-hd { margin-bottom: var(--s10); }
+.overline {
+  font-size: 11px; line-height: 14px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .8px;
+  color: var(--primary);
+  display: block; margin-bottom: var(--s2);
+}
+.section-hd h2 { font-size: 36px; line-height: 44px; font-weight: 600; margin-bottom: var(--s3); }
+.section-hd p { max-width: 72ch; font-size: 16px; }
 
-  ul.checklist { list-style: none; display: grid; gap: var(--spacing-3); }
-  ul.checklist li { display: flex; gap: var(--spacing-3); font-size: 14px; line-height: 20px; }
-  ul.checklist li::before { content: "✓"; color: var(--success); font-weight: 700; flex: none; }
-  ul.checklist.cross li::before { content: "✕"; color: var(--destructive); }
+/* ════ HERO · Variante D · Dark ════ */
+.hero {
+  background: linear-gradient(135deg, #0f0f1e 0%, #1a0a2e 50%, #2a0a1e 100%);
+  padding: var(--space-5xl) 0 var(--space-4xl);
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: ""; position: absolute;
+  top: -100px; right: -60px; width: 480px; height: 480px;
+  background: radial-gradient(circle, rgba(234,5,88,0.15) 0%, transparent 65%);
+  pointer-events: none;
+}
+.hero::after {
+  content: ""; position: absolute;
+  bottom: -80px; left: -20px; width: 320px; height: 320px;
+  background: radial-gradient(circle, rgba(129,37,132,0.12) 0%, transparent 65%);
+  pointer-events: none;
+}
+.hero .wrap { position: relative; z-index: 1; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: var(--s2);
+  background: rgba(234,5,88,0.12);
+  border: 1px solid rgba(234,5,88,0.30);
+  border-radius: var(--radius-pill);
+  padding: 6px 14px;
+  color: var(--primary-pink-light);
+  font-size: 11px; font-weight: 600; letter-spacing: .8px; text-transform: uppercase;
+  margin-bottom: var(--s6);
+}
+.hero-overline {
+  font-size: 11px; font-weight: 600; letter-spacing: .8px; text-transform: uppercase;
+  color: rgba(255,255,255,0.40);
+  margin-bottom: var(--s3);
+}
+.hero h1 {
+  color: #FFFFFF;
+  font-size: 52px; line-height: 60px; font-weight: 700; letter-spacing: -0.5px;
+  margin-bottom: var(--s5);
+}
+.hero h1 .accent { color: var(--primary-pink-light); font-weight: inherit; }
+.hero-lede {
+  font-size: 18px; line-height: 28px;
+  color: rgba(255,255,255,0.72);
+  font-style: italic;
+  margin-bottom: var(--s8);
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: var(--s16);
+  align-items: center;
+}
+.hero-side {
+  display: flex; flex-direction: column;
+  align-items: center;
+  gap: var(--s5);
+}
+.hero-side .btn-cta { justify-content: center; align-self: stretch; }
+.hero-side .cta-instructions { align-self: stretch; }
+.hero-avatar {
+  width: 112px; height: 112px;
+  border-radius: var(--radius-pill);
+  border: 3px solid rgba(234,5,88,0.30);
+  box-shadow: 0 4px 24px rgba(234, 5, 88, 0.30);
+  object-fit: cover;
+  background: rgba(255,255,255,0.05);
+}
+.btn-cta {
+  display: inline-flex; align-items: center; gap: var(--s2);
+  background: var(--primary); color: #FFFFFF;
+  font-family: var(--font); font-size: 15px; font-weight: 600;
+  padding: 14px 28px;
+  border-radius: var(--radius-lg);
+  text-decoration: none;
+  box-shadow: 0 4px 24px rgba(234, 5, 88, 0.30);
+  transition: transform var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out);
+}
+.btn-cta:hover { background: var(--primary-hover); }
+.btn-cta:active { transform: scale(0.97); }
+.btn-cta:focus-visible { outline: 2px solid var(--primary-pink-light); outline-offset: 3px; }
+.cta-hint { font-size: 12px; line-height: 18px; color: rgba(255,255,255,0.40); display: block; margin-top: var(--s3); }
+.cta-instructions {
+  display: block;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.10);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+  border-radius: var(--radius-xl);
+  padding: var(--s6);
+}
+.cta-instructions-hd {
+  display: block;
+  font-size: 11px; line-height: 14px; font-weight: 600;
+  letter-spacing: .8px; text-transform: uppercase;
+  color: var(--primary-pink-light);
+  margin-bottom: var(--s4);
+}
+.cta-steps { list-style: none; display: grid; gap: var(--s4); }
+.cta-step {
+  display: flex; align-items: center; gap: var(--s3);
+  font-size: 15px; line-height: 22px; font-weight: 500;
+  color: rgba(255,255,255,0.85);
+}
+.cta-step code {
+  font-family: var(--mono); font-size: 13px;
+  background: rgba(234,5,88,0.12);
+  border: 1px solid rgba(234,5,88,0.30);
+  border-radius: var(--radius-default);
+  padding: 2px 8px;
+  color: var(--primary-pink-light);
+}
+.cta-step-n {
+  flex: none; width: 24px; height: 24px;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: #FFFFFF;
+  display: grid; place-items: center;
+  font-size: 12px; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.cta-hint code {
+  font-family: var(--mono); font-size: 12px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.10);
+  border-radius: var(--radius-default);
+  padding: 2px 8px;
+  color: rgba(255,255,255,0.72);
+}
+.hero-stats { display: flex; gap: var(--s12); flex-wrap: wrap; }
+.hero-stat .num {
+  font-size: 32px; line-height: 40px; font-weight: 700;
+  color: #FFFFFF;
+  font-variant-numeric: tabular-nums;
+}
+.hero-stat .num .accent { color: var(--primary-pink-light); }
+.hero-stat .lbl {
+  font-size: 11px; font-weight: 600; letter-spacing: .8px; text-transform: uppercase;
+  color: rgba(255,255,255,0.50);
+}
 
-  /* ---- Flow diagram ---- */
-  .flow { display: flex; flex-direction: column; gap: var(--spacing-2); margin-top: var(--spacing-5); }
-  .flow-step {
-    display: flex; align-items: center; gap: var(--spacing-4);
-    background: var(--muted);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: var(--spacing-4) var(--spacing-5);
-    font-size: 14px; line-height: 20px;
-  }
-  .flow-step .num {
-    flex: none; width: 28px; height: 28px;
-    border-radius: var(--radius-pill);
-    background: var(--primary); color: var(--primary-foreground);
-    display: grid; place-items: center;
-    font-size: 12px; font-weight: 700;
-  }
-  .flow-step.alt { margin-left: var(--spacing-12); background: var(--info-light); border-color: transparent; }
-  .flow-step.alt .num { background: var(--info); }
-  .flow-arrow { margin-left: var(--spacing-5); color: var(--foreground-lighter); font-size: 14px; }
-  .pill-btn {
-    display: inline-block;
-    background: var(--background);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-pill);
-    padding: var(--spacing-05) var(--spacing-3);
-    font-size: 12px; font-weight: 600;
-  }
+/* ════ Bloque · Fracture (problema) ════ */
+.duo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s6); }
+.fracture {
+  background: var(--error-light);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--error-icon);
+  border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+  padding: var(--s6);
+}
+.fracture h3, .opportunity h3 { font-size: 18px; line-height: 24px; font-weight: 600; margin-bottom: var(--s3); display: flex; align-items: center; gap: var(--s2); }
+.fracture p, .opportunity p { font-size: 15px; line-height: 24px; }
+.opportunity {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  border-top: 4px solid var(--primary);
+  box-shadow: var(--elevation-sm);
+  padding: var(--s6);
+}
 
-  /* ---- Tables ---- */
-  table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20px; }
-  thead th {
-    text-align: left;
-    font-size: 10px; line-height: 14px; font-weight: 600;
-    text-transform: uppercase; letter-spacing: 1.5px;
-    color: var(--foreground-light);
-    padding: var(--spacing-3) var(--spacing-4);
-    border-bottom: 1px solid var(--border);
-  }
-  tbody td { padding: var(--spacing-4); border-bottom: 1px solid var(--border); vertical-align: top; }
-  tbody tr:last-child td { border-bottom: none; }
-  td:first-child { font-weight: 600; }
+/* ════ Bloque · Fact cards ════ */
+.fact-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--s6); }
+.fact-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--elevation-sm);
+  padding: var(--s6);
+}
+.fact-card .icon {
+  width: 44px; height: 44px;
+  border-radius: var(--radius-lg);
+  background: var(--primary-light);
+  display: grid; place-items: center;
+  font-size: 20px;
+  margin-bottom: var(--s4);
+}
+.fact-card h3 { font-size: 16px; line-height: 22px; font-weight: 600; margin-bottom: var(--s2); }
+.fact-card p { font-size: 14px; line-height: 22px; }
 
-  code, .mono {
-    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-    font-size: 13px;
-    background: var(--muted);
-    border-radius: var(--radius-default);
-    padding: 1px var(--spacing-15);
-  }
+/* ════ Bloque · Steps numerados (§9.14) ════ */
+.steps { display: grid; gap: var(--s3); }
+.step {
+  display: flex; gap: var(--s4); align-items: flex-start;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--s5) var(--s6);
+}
+.step-n {
+  flex: none; width: 32px; height: 32px;
+  border-radius: var(--radius-pill);
+  background: var(--primary); color: #FFFFFF;
+  display: grid; place-items: center;
+  font-size: 13px; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.step.branch { margin-left: var(--s12); background: var(--info-light); border-color: transparent; }
+.step.branch .step-n { background: var(--info); }
+.step-t { font-size: 15px; line-height: 24px; padding-top: 4px; }
+.step-t strong { font-weight: 600; }
+.pill {
+  display: inline-flex; align-items: center;
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  padding: 2px 10px;
+  font-size: 12px; font-weight: 600;
+  color: var(--foreground);
+  white-space: nowrap;
+}
 
-  /* ---- Team / footer ---- */
-  .team { display: flex; flex-wrap: wrap; gap: var(--spacing-3); margin-top: var(--spacing-5); }
-  .avatar-chip {
-    display: inline-flex; align-items: center; gap: var(--spacing-2);
-    background: var(--muted);
-    border-radius: var(--radius-pill);
-    padding: var(--spacing-15) var(--spacing-4) var(--spacing-15) var(--spacing-15);
-    font-size: 14px; font-weight: 600;
-  }
-  .avatar-chip .dot {
-    width: 28px; height: 28px; border-radius: var(--radius-pill);
-    background: var(--primary); color: var(--primary-foreground);
-    display: grid; place-items: center;
-    font-size: 11px; font-weight: 700;
-  }
-  footer { text-align: center; color: var(--foreground-lighter); font-size: 12px; line-height: 16px; padding-top: var(--spacing-4); }
+/* ════ Bloque · Yes / No grid (§9.13) ════ */
+.yesno { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s6); }
+.yn-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--elevation-sm);
+  overflow: hidden;
+}
+.yn-card .yn-hd {
+  display: flex; align-items: center; gap: var(--s3);
+  padding: var(--s4) var(--s6);
+  font-size: 15px; font-weight: 600; color: var(--foreground);
+  border-bottom: 1px solid var(--line);
+}
+.yn-card.yes .yn-hd { background: var(--success-light); }
+.yn-card.no  .yn-hd { background: var(--surface-muted); }
+.yn-ico {
+  width: 24px; height: 24px; border-radius: var(--radius-pill);
+  display: grid; place-items: center;
+  font-size: 12px; font-weight: 700; color: #FFFFFF;
+}
+.yn-card.yes .yn-ico { background: var(--success); }
+.yn-card.no  .yn-ico { background: var(--foreground-lighter); }
+.yn-card ul { list-style: none; padding: var(--s5) var(--s6); display: grid; gap: var(--s3); }
+.yn-card li { display: flex; gap: var(--s3); font-size: 14px; line-height: 21px; }
+.yn-card.yes li::before { content: "✓"; color: var(--success); font-weight: 700; flex: none; }
+.yn-card.no  li::before { content: "✕"; color: var(--foreground-lighter); font-weight: 700; flex: none; }
+
+/* ════ Badges (§9.6) ════ */
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 11px; line-height: 18px; font-weight: 700;
+  white-space: nowrap;
+}
+.badge-done    { background: var(--success-light); color: var(--success); }
+.badge-risk    { background: var(--warning-light); color: var(--warning-dark); }
+.badge-unclear { background: var(--info-light);    color: var(--info-fg); }
+.badge-next    { background: var(--primary-light); color: var(--primary-hover); }
+
+/* ════ Action table (§9.10) ════ */
+.tbl { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 21px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; }
+.tbl-wrap { border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--elevation-sm); }
+.tbl thead th {
+  background: var(--surface-muted);
+  text-align: left;
+  font-size: 11px; font-weight: 600; letter-spacing: .8px; text-transform: uppercase;
+  color: var(--foreground-light);
+  padding: var(--s3) var(--s5);
+  border-bottom: 1px solid var(--line);
+}
+.tbl tbody td { padding: var(--s4) var(--s5); border-bottom: 1px solid var(--line); vertical-align: top; }
+.tbl tbody tr:last-child td { border-bottom: none; }
+.tbl tbody tr { transition: background var(--duration-fast) var(--ease-out); }
+.tbl tbody tr:hover { background: var(--surface-muted); }
+.tbl td:first-child { font-weight: 600; color: var(--foreground); }
+.tbl code, .step-t code {
+  font-family: var(--mono); font-size: 12px;
+  background: var(--surface-muted);
+  border-radius: var(--radius-default);
+  padding: 1px 6px;
+  color: var(--foreground);
+}
+
+/* ════ Meta-quote --simple + equipo (cierre) ════ */
+.closing { background: var(--primary-light); }
+.meta-quote { max-width: 680px; }
+.meta-quote .src {
+  font-size: 10px; font-weight: 600; letter-spacing: .8px; text-transform: uppercase;
+  color: var(--foreground-lighter);
+  display: block; margin-bottom: var(--s3);
+}
+.meta-quote p { font-size: 20px; line-height: 32px; font-weight: 500; color: var(--foreground); }
+.meta-quote p strong { color: var(--primary); font-weight: 600; }
+.team { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s8); }
+.team-chip {
+  display: inline-flex; align-items: center; gap: var(--s2);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  padding: 6px var(--s4) 6px 6px;
+  font-size: 14px; font-weight: 600; color: var(--foreground);
+  box-shadow: 0 2px 12px rgba(51, 51, 51, 0.08);
+}
+.team-chip .dot {
+  width: 28px; height: 28px; border-radius: var(--radius-pill);
+  background: var(--primary); color: #FFFFFF;
+  display: grid; place-items: center;
+  font-size: 11px; font-weight: 700;
+}
+
+/* ════ FOOTER · gradiente + logo (§10.26 dark) ════ */
+footer.footer--gradient {
+  background: linear-gradient(135deg, #0f0f1e 0%, #1a0a2e 50%, #2a0a1e 100%);
+  border-top: 1px solid rgba(255,255,255,.08);
+}
+.footer-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--s6);
+  padding: 20px 40px;
+  max-width: 1200px; margin: 0 auto;
+}
+.footer-inner .ft-meta { text-align: right; }
+.footer-inner .ft-title { font-size: 13px; font-weight: 600; color: rgba(255,255,255,.85); line-height: 1.4; }
+.footer-inner .ft-sub { font-size: 12px; color: rgba(255,255,255,.35); line-height: 1.4; }
+
+/* ── Responsive ── */
+@media (max-width: 980px) {
+  .fact-grid { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 44px; line-height: 52px; }
+  .hero-grid { grid-template-columns: 1fr; gap: var(--s10); }
+}
+@media (max-width: 768px) {
+  .wrap { padding: 0 24px; }
+  .duo-grid, .yesno { grid-template-columns: 1fr; }
+  .step.branch { margin-left: var(--s6); }
+  .hero-stats { gap: var(--s8); }
+  .footer-inner { flex-direction: column; gap: var(--s3); padding: 20px 24px; }
+  .footer-inner .ft-meta { text-align: center; }
+}
+
+/* ── Print ── */
+@media print {
+  .hero, footer.footer--gradient { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  section { padding: 40px 0; }
+}
+
+/* ── Reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
 </style>
 </head>
 <body>
-<div class="page">
 
-  <!-- ============ HERO ============ -->
-  <header class="hero">
+<!-- ════════ HERO · Variante D ════════ -->
+<header class="hero">
+  <div class="wrap">
     <div class="hero-grid">
-      <div>
-        <span class="overline">PRD · Producto interno · Hackathon Civitatis 2026</span>
-        <h1>Ítaca <span>⛵</span></h1>
-        <p class="subtitle body-lg">Asistente de Contenido y UX Writing para Google Chat. Redacta y valida contenidos aplicando las guías oficiales de Civitatis, sin salir de la herramienta donde el equipo ya trabaja.</p>
+      <div class="hero-main">
+        <div class="hero-badge">Hackathon Civitatis 2026 · Chapter de UX · v1.0</div>
+        <div class="hero-overline">PRD · Documento de producto</div>
+        <h1>Ítaca: <span class="accent">una sola voz</span> para la IA de Civitatis</h1>
+        <p class="hero-lede">Asistente de Contenido y UX Writing para Google Chat. Redacta y valida textos aplicando las guías oficiales, sin salir de la herramienta donde ya trabajas.</p>
+        <div class="hero-stats">
+          <div class="hero-stat"><div class="num">1</div><div class="lbl">Tono de voz unificado</div></div>
+          <div class="hero-stat"><div class="num">100<span class="accent">%</span></div><div class="lbl">Dentro de Google Chat</div></div>
+          <div class="hero-stat"><div class="num">30<span class="accent">s</span></div><div class="lbl">De petición a texto validado</div></div>
+          <div class="hero-stat"><div class="num">5</div><div class="lbl">Builders en la hackathon</div></div>
+        </div>
       </div>
-      <dl class="meta-card">
-        <div class="meta-row"><dt>Estado</dt><dd><span class="badge badge-success">● En producción interna</span></dd></div>
-        <div class="meta-row"><dt>Versión</dt><dd>1.0 — jun 2026</dd></div>
-        <div class="meta-row"><dt>Plataforma</dt><dd>Google Chat (Workspace)</dd></div>
-        <div class="meta-row"><dt>Stack</dt><dd>Apps Script + Claude API</dd></div>
-        <div class="meta-row"><dt>Owner</dt><dd>Equipo Producto / UX</dd></div>
-      </dl>
-    </div>
-  </header>
-
-  <!-- ============ PROBLEMA ============ -->
-  <section>
-    <span class="overline">01 · Contexto</span>
-    <h2>Problema y oportunidad</h2>
-    <div class="grid-2">
-      <div class="card">
-        <h4>El problema</h4>
-        <p>No existe un tono unificado para todos los agentes de IA de Civitatis. Cada equipo genera contenido con IA aplicando criterios distintos, lo que produce textos inconsistentes en tono de voz, estilo y terminología entre agentes, equipos y canales — y diluye la voz de marca ante el viajero.</p>
-      </div>
-      <div class="card highlight">
-        <h4>La oportunidad</h4>
-        <p>Una única fuente de verdad conversacional: Ítaca centraliza las guías oficiales de Contenido y UX Writing y las aplica en cada petición, garantizando que todo lo generado con IA hable con la misma voz de Civitatis — desde Google Chat, la herramienta que toda la compañía ya usa a diario.</p>
+      <div class="hero-side">
+        <img class="hero-avatar" src="https://i.ibb.co/mV2v1zj5/Gemini-Generated-Image-c2xycoc2xycoc2xy-1.png" alt="Avatar de Ítaca" width="112" height="112" />
+        <div class="cta-instructions" aria-label="Instrucciones de uso">
+          <span class="cta-instructions-hd">Instrucciones de uso</span>
+          <ol class="cta-steps">
+            <li class="cta-step"><span class="cta-step-n">1</span> Abre Google Chat</li>
+            <li class="cta-step"><span class="cta-step-n">2</span> Pulsa «Nuevo chat»</li>
+            <li class="cta-step"><span class="cta-step-n">3</span> Busca <code>Ítaca</code> y configúralo</li>
+          </ol>
+          <span class="cta-hint">Disponible para cuentas @civitatis.com</span>
+        </div>
+        <a class="btn-cta" href="https://chat.google.com" target="_blank" rel="noopener">💬 Pruébalo en Google Chat</a>
       </div>
     </div>
-  </section>
+  </div>
+</header>
 
-  <!-- ============ USUARIOS Y OBJETIVOS ============ -->
-  <section>
-    <span class="overline">02 · Usuarios y objetivos</span>
-    <h2>Para quién y para qué</h2>
-    <div class="grid-3">
-      <div class="card">
-        <h4>🎯 Usuario principal</h4>
-        <p>Cualquier empleado de Civitatis que redacte contenido de cara al viajero o al proveedor: producto, marketing, soporte, B2B.</p>
+<!-- ════════ 01 · CONTEXTO ════════ -->
+<section>
+  <div class="wrap">
+    <div class="section-hd">
+      <span class="overline">01 · Contexto</span>
+      <h2>Problema y oportunidad</h2>
+    </div>
+    <div class="duo-grid">
+      <div class="fracture">
+        <h3>⚠️ El problema</h3>
+        <p>No existe un tono unificado para los agentes de IA de Civitatis. Cada equipo genera contenido con criterios distintos, lo que produce textos inconsistentes en tono de voz, estilo y terminología entre agentes, equipos y canales — y diluye la voz de marca ante el viajero.</p>
       </div>
-      <div class="card">
-        <h4>📐 Objetivo de producto</h4>
-        <p>Unificar el tono de voz de todo el contenido generado con IA en Civitatis: una sola fuente de criterios aplicada de forma consistente, sin depender de la disponibilidad del equipo de Contenido.</p>
-      </div>
-      <div class="card">
-        <h4>📊 Métrica de éxito</h4>
-        <p>Valoraciones 👍 vs 👎 recogidas en cada petición finalizada (registro automático en <code>Itaca_Feedback.log</code>).</p>
+      <div class="opportunity">
+        <h3>💡 La oportunidad</h3>
+        <p>Una única fuente de verdad conversacional: Ítaca centraliza las guías oficiales de Contenido y UX Writing y las aplica en cada petición, garantizando que todo lo generado con IA hable con la misma voz de Civitatis.</p>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- ============ CÓMO FUNCIONA ============ -->
-  <section>
-    <span class="overline">03 · Solución</span>
-    <h2>Cómo funciona</h2>
-    <p>Ítaca enruta cada petición al <strong>agente/subagente especializado</strong> definido en la base de conocimiento (por tipo de contenido, canal y audiencia) y aplica exactamente sus reglas. El especialista se presenta de forma cercana solo cuando cambia, los entregables se muestran en cajas escaneables y copiables, y las notas internas de proceso nunca llegan al usuario.</p>
-
-    <div class="flow">
-      <div class="flow-step"><span class="num">1</span> El usuario escribe su petición (DM o @mención en un espacio)</div>
-      <div class="flow-step"><span class="num">2</span> Ítaca consulta las guías de Drive + la memoria de la conversación y responde vía Claude</div>
-      <div class="flow-step alt"><span class="num">?</span> Si falta información o hay varias opciones a elegir → pregunta y la conversación sigue abierta (sin botones)</div>
-      <div class="flow-step"><span class="num">3</span> Con una solución única final, ofrece&nbsp; <span class="pill-btn">🔄 Seguir iterando</span> <span class="pill-btn">✅ Finalizar petición</span></div>
-      <div class="flow-step alt"><span class="num">🔄</span> "Seguir iterando" → propone 2-4 mejoras concretas sobre ese contenido y continúa el ciclo</div>
-      <div class="flow-step"><span class="num">4</span> Al finalizar: valoración&nbsp; <span class="pill-btn">👍 Útil</span> <span class="pill-btn">👎 Mejorable</span> &nbsp;→ se guarda en memoria y en el log de feedback</div>
+<!-- ════════ 02 · USUARIOS Y OBJETIVOS ════════ -->
+<section class="alt">
+  <div class="wrap">
+    <div class="section-hd">
+      <span class="overline">02 · Usuarios y objetivos</span>
+      <h2>Para quién y para qué</h2>
     </div>
-  </section>
+    <div class="fact-grid">
+      <div class="fact-card">
+        <div class="icon">🎯</div>
+        <h3>Usuario principal</h3>
+        <p>Cualquier persona de Civitatis que redacte contenido de cara al viajero o al proveedor: producto, marketing, soporte, B2B. Sin curva de aprendizaje — si sabes chatear, sabes usar Ítaca.</p>
+      </div>
+      <div class="fact-card">
+        <div class="icon">📐</div>
+        <h3>Objetivo</h3>
+        <p>Unificar el tono de voz de todo el contenido generado con IA: una sola fuente de criterios aplicada de forma consistente.</p>
+      </div>
+      <div class="fact-card">
+        <div class="icon">📊</div>
+        <h3>Métrica de éxito</h3>
+        <p>Ratio de valoraciones positivas por petición finalizada, registradas automáticamente en el log de feedback.</p>
+      </div>
+    </div>
+  </div>
+</section>
 
-  <!-- ============ ALCANCE V1 ============ -->
-  <section>
-    <span class="overline">04 · Alcance</span>
-    <h2>Funcionalidades v1.0</h2>
-    <div class="grid-2">
-      <div>
-        <h4 style="margin-bottom: var(--spacing-4);">Incluido ✓</h4>
-        <ul class="checklist">
-          <li>Base de conocimiento viva: lee Google Docs, .md y .txt de la carpeta de guías de Drive (caché 30 min)</li>
-          <li>Enrutado a agentes/subagentes especializados con presentación amigable del especialista</li>
-          <li>Memoria persistente por conversación (12 mensajes, archivo JSON en Drive) + comando <code>olvidar</code></li>
-          <li>Flujo de iteración guiado con botones según el estado de la respuesta (resultado único vs. pregunta/opciones)</li>
-          <li>Feedback 👍/👎 incorporado a la memoria — Ítaca ajusta el enfoque en las siguientes respuestas</li>
-          <li>Entregables en bloque destacado, escaneables y copiables tal cual se publicarían</li>
-          <li>Mensaje de bienvenida al añadir la app + easter egg de créditos 🥚</li>
-          <li>Prompt caching de Anthropic para reducir coste y latencia</li>
+<!-- ════════ 03 · CÓMO FUNCIONA ════════ -->
+<section>
+  <div class="wrap">
+    <div class="section-hd">
+      <span class="overline">03 · Solución</span>
+      <h2>Cómo funciona</h2>
+      <p>Ítaca enruta cada petición al agente especializado definido en la base de conocimiento — por tipo de contenido, canal y audiencia — y aplica exactamente sus reglas. Los entregables llegan en bloques escaneables, listos para copiar y publicar.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="step-n">1</div><div class="step-t">Escribes tu petición por mensaje directo o mencionando a Ítaca en un espacio.</div></div>
+      <div class="step"><div class="step-n">2</div><div class="step-t">Ítaca consulta las guías de Drive y la memoria de la conversación, y responde con el especialista adecuado.</div></div>
+      <div class="step branch"><div class="step-n">?</div><div class="step-t">Si falta información o hay varias opciones sobre la mesa, pregunta — la conversación sigue abierta.</div></div>
+      <div class="step"><div class="step-n">3</div><div class="step-t">Con una solución final entregada, ofrece &nbsp;<span class="pill">🔄 Seguir iterando</span>&nbsp; <span class="pill">✅ Finalizar petición</span></div></div>
+      <div class="step branch"><div class="step-n">↺</div><div class="step-t">«Seguir iterando» propone mejoras concretas sobre ese contenido y continúa el ciclo.</div></div>
+      <div class="step"><div class="step-n">4</div><div class="step-t">Al finalizar, valoras el resultado &nbsp;<span class="pill">👍 Útil</span>&nbsp; <span class="pill">👎 Mejorable</span>&nbsp; — el feedback se guarda en la memoria y ajusta las siguientes respuestas.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ 04 · ALCANCE ════════ -->
+<section class="alt">
+  <div class="wrap">
+    <div class="section-hd">
+      <span class="overline">04 · Alcance</span>
+      <h2>Qué incluye la v1.0</h2>
+    </div>
+    <div class="yesno">
+      <div class="yn-card yes">
+        <div class="yn-hd"><span class="yn-ico">✓</span> Incluido</div>
+        <ul>
+          <li>Base de conocimiento viva: lee las guías de Drive con caché de 30 minutos</li>
+          <li>Enrutado a agentes especializados con presentación cercana del especialista</li>
+          <li>Memoria persistente por conversación + comando «olvidar»</li>
+          <li>Flujo de iteración guiado con botones según el estado de la respuesta</li>
+          <li>Feedback incorporado a la memoria: Ítaca aprende de cada valoración</li>
+          <li>Entregables en bloque destacado, listos para copiar y publicar</li>
+          <li>Bienvenida al instalar y caché de prompts para reducir coste y latencia</li>
         </ul>
       </div>
-      <div>
-        <h4 style="margin-bottom: var(--spacing-4);">Fuera de alcance v1 ✕</h4>
-        <ul class="checklist cross">
-          <li>Indicador "escribiendo…" en tiempo real <span class="badge badge-warning">bloqueado: GCP</span></li>
-          <li>Lectura de imágenes adjuntas (visión) <span class="badge badge-warning">bloqueado: GCP</span></li>
-          <li>Memoria compartida entre usuarios en un mismo espacio</li>
-          <li>Analítica agregada de feedback (dashboard)</li>
-          <li>Historial automático ilimitado (se conservan los últimos 12 mensajes por conversación)</li>
+      <div class="yn-card no">
+        <div class="yn-hd"><span class="yn-ico">✕</span> Fuera de alcance v1</div>
+        <ul>
+          <li>Indicador de «escribiendo…» en tiempo real — bloqueado por vinculación GCP</li>
+          <li>Lectura de imágenes adjuntas — bloqueado por vinculación GCP</li>
+          <li>Memoria compartida entre usuarios de un mismo espacio</li>
+          <li>Panel de analítica agregada de feedback</li>
+          <li>Historial ilimitado: se conservan los últimos 12 mensajes por conversación</li>
         </ul>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- ============ ARQUITECTURA ============ -->
-  <section>
-    <span class="overline">05 · Técnica</span>
-    <h2>Arquitectura y decisiones</h2>
-    <table>
-      <thead><tr><th>Componente</th><th>Decisión</th><th>Racional</th></tr></thead>
-      <tbody>
-        <tr>
-          <td>Plataforma</td>
-          <td>Google Apps Script (formato Workspace Add-on)</td>
-          <td>Sin infraestructura propia; corre con la cuenta del usuario que chatea y hereda sus permisos de Drive</td>
-        </tr>
-        <tr>
-          <td>Modelo</td>
-          <td><code>claude-sonnet-4-6</code> con prompt caching</td>
-          <td>Equilibrio calidad/latencia/coste; el contexto de guías se cachea entre llamadas</td>
-        </tr>
-        <tr>
-          <td>Conocimiento</td>
-          <td>Carpeta de Drive del equipo de Contenido</td>
-          <td>Las guías se editan donde siempre; Ítaca las recoge al vuelo (caché 30 min)</td>
-        </tr>
-        <tr>
-          <td>Memoria</td>
-          <td>Clave = <code>space.name</code> · JSON en <code>Itaca_Memoria/</code></td>
-          <td>El espacio es estable en DMs y salas (el hilo no: en DMs cambia con cada mensaje). Carpeta separada de las guías para no contaminar el conocimiento</td>
-        </tr>
-        <tr>
-          <td>Estado de respuesta</td>
-          <td>Marcas internas <code>||RESULTADO||</code> / <code>||PREGUNTA||</code></td>
-          <td>Claude decide si la respuesta es una solución final (botones) o una pregunta/varias opciones (conversación abierta); la marca se elimina antes de mostrar</td>
-        </tr>
-        <tr>
-          <td>Distribución</td>
-          <td>Google Workspace Marketplace (listing interno)</td>
-          <td>Visible para todo el dominio civitatis.com sin revisión de Google</td>
-        </tr>
-      </tbody>
-    </table>
-  </section>
+<!-- ════════ 05 · DECISIONES TÉCNICAS ════════ -->
+<section>
+  <div class="wrap">
+    <div class="section-hd">
+      <span class="overline">05 · Técnica</span>
+      <h2>Decisiones de arquitectura</h2>
+    </div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Componente</th><th>Decisión</th><th>Por qué</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Plataforma</td>
+            <td>Google Apps Script (Workspace Add-on)</td>
+            <td>Sin infraestructura propia; se ejecuta con la cuenta de quien chatea y hereda sus permisos de Drive</td>
+          </tr>
+          <tr>
+            <td>Modelo</td>
+            <td><code>claude-sonnet-4-6</code> con caché de prompts</td>
+            <td>Equilibrio entre calidad, latencia y coste; el contexto de guías se reutiliza entre llamadas</td>
+          </tr>
+          <tr>
+            <td>Conocimiento</td>
+            <td>Carpeta de Drive del equipo de Contenido</td>
+            <td>Las guías se editan donde siempre; Ítaca recoge los cambios al vuelo</td>
+          </tr>
+          <tr>
+            <td>Memoria</td>
+            <td>Clave por espacio · JSON en Drive</td>
+            <td>El espacio es estable en mensajes directos y salas; el hilo no. Carpeta separada de las guías para no contaminar el conocimiento</td>
+          </tr>
+          <tr>
+            <td>Estado de respuesta</td>
+            <td>Marcas internas de resultado o pregunta</td>
+            <td>El modelo decide si la respuesta es una solución final (botones) o una conversación abierta; la marca nunca llega al usuario</td>
+          </tr>
+          <tr>
+            <td>Distribución</td>
+            <td>Workspace Marketplace · listado interno</td>
+            <td>Visible para todo el dominio civitatis.com sin revisión de Google</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
 
-  <!-- ============ RIESGOS ============ -->
-  <section>
-    <span class="overline">06 · Riesgos y limitaciones</span>
-    <h2>Riesgos conocidos</h2>
-    <table>
-      <thead><tr><th>Riesgo</th><th>Impacto</th><th>Mitigación</th></tr></thead>
-      <tbody>
-        <tr>
-          <td>Una respuesta por mensaje (límite de Chat sin API avanzada)</td>
-          <td><span class="badge badge-info">Medio</span></td>
-          <td>Aviso de latencia en la bienvenida; resolver con la vinculación GCP (roadmap)</td>
-        </tr>
-        <tr>
-          <td>API key de Anthropic hardcodeada en el script</td>
-          <td><span class="badge badge-warning">Alto</span></td>
-          <td>Pendiente: mover a Propiedades del script y rotar la clave</td>
-        </tr>
-        <tr>
-          <td>Memoria fragmentada por usuario en espacios compartidos</td>
-          <td><span class="badge badge-info">Bajo</span></td>
-          <td>Documentado; almacén compartido en roadmap</td>
-        </tr>
-        <tr>
-          <td>Acceso a guías requiere permiso de Drive por usuario</td>
-          <td><span class="badge badge-info">Bajo</span></td>
-          <td>Mensaje de error guiado que indica pedir acceso de Lector</td>
-        </tr>
-      </tbody>
-    </table>
-  </section>
+<!-- ════════ 06 · RIESGOS Y ROADMAP ════════ -->
+<section class="alt">
+  <div class="wrap">
+    <div class="section-hd">
+      <span class="overline">06 · Riesgos y roadmap</span>
+      <h2>Lo que vigilamos y lo que viene</h2>
+    </div>
+    <div class="tbl-wrap" style="margin-bottom: var(--s8);">
+      <table class="tbl">
+        <thead><tr><th>Riesgo</th><th>Impacto</th><th>Mitigación</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Una respuesta por mensaje (límite de Chat sin API avanzada)</td>
+            <td><span class="badge badge-unclear">Medio</span></td>
+            <td>Aviso de latencia en la bienvenida; se resuelve con la vinculación GCP</td>
+          </tr>
+          <tr>
+            <td>Clave de API embebida en el script</td>
+            <td><span class="badge badge-risk">Alto</span></td>
+            <td>Pendiente: mover a Propiedades del script y rotar la clave</td>
+          </tr>
+          <tr>
+            <td>Memoria fragmentada por usuario en espacios compartidos</td>
+            <td><span class="badge badge-unclear">Bajo</span></td>
+            <td>Limitación documentada; almacén compartido en el roadmap</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Iniciativa</th><th>Estado</th><th>Dependencia</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Vincular Apps Script al proyecto GCP corporativo</td>
+            <td><span class="badge badge-next">Próximo</span></td>
+            <td>Sesión con IT (~30 min) — desbloquea las dos siguientes</td>
+          </tr>
+          <tr>
+            <td>Indicador de «escribiendo…» en tiempo real</td>
+            <td><span class="badge badge-risk">Bloqueado</span></td>
+            <td>Vinculación GCP · permiso <code>chat.bot</code></td>
+          </tr>
+          <tr>
+            <td>Visión: validar UI copy sobre capturas adjuntas</td>
+            <td><span class="badge badge-risk">Bloqueado</span></td>
+            <td>Vinculación GCP · <code>media.download</code></td>
+          </tr>
+          <tr>
+            <td>Seguridad: clave de API a Propiedades del script</td>
+            <td><span class="badge badge-next">Próximo</span></td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>Panel de feedback agregado</td>
+            <td><span class="badge badge-unclear">Explorar</span></td>
+            <td>Volumen de uso suficiente</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
 
-  <!-- ============ ROADMAP ============ -->
-  <section>
-    <span class="overline">07 · Roadmap</span>
-    <h2>Siguientes pasos</h2>
-    <table>
-      <thead><tr><th>Iniciativa</th><th>Estado</th><th>Dependencia</th></tr></thead>
-      <tbody>
-        <tr>
-          <td>Vincular Apps Script al proyecto GCP corporativo (consent interna + Chat API)</td>
-          <td><span class="badge badge-primary">Próximo</span></td>
-          <td>Sesión con IT (~30 min). Desbloquea las dos siguientes</td>
-        </tr>
-        <tr>
-          <td>Indicador "escribiendo…" (mensaje provisional que se edita con la respuesta)</td>
-          <td><span class="badge badge-warning">Bloqueado</span></td>
-          <td>Vinculación GCP · scope <code>chat.bot</code></td>
-        </tr>
-        <tr>
-          <td>Visión: leer imágenes adjuntas y validar UI copy sobre capturas</td>
-          <td><span class="badge badge-warning">Bloqueado</span></td>
-          <td>Vinculación GCP · <code>media.download</code></td>
-        </tr>
-        <tr>
-          <td>Seguridad: API key a Propiedades del script + rotación</td>
-          <td><span class="badge badge-primary">Próximo</span></td>
-          <td>—</td>
-        </tr>
-        <tr>
-          <td>Dashboard de feedback agregado (Sheet/Looker sobre el log)</td>
-          <td><span class="badge badge-info">Explorar</span></td>
-          <td>Volumen de uso suficiente</td>
-        </tr>
-      </tbody>
-    </table>
-  </section>
-
-  <!-- ============ EQUIPO ============ -->
-  <section>
-    <span class="overline">08 · Equipo</span>
-    <h2>Quiénes lo hicieron</h2>
-    <p class="body-sm" style="color: var(--foreground-light);">Nacido en la <strong>Hackathon de Civitatis 2026</strong>. Como Ulises, todo viaje tiene su Ítaca — el nuestro empezó ahí. 🏛️</p>
+<!-- ════════ CIERRE · meta-quote + equipo ════════ -->
+<section class="closing">
+  <div class="wrap">
+    <div class="meta-quote">
+      <span class="src">Hackathon Civitatis 2026 · Chapter de UX</span>
+      <p>Como Ulises, todo viaje tiene su Ítaca. <strong>El nuestro empezó en una hackathon</strong> — y termina con toda la IA de Civitatis hablando con una sola voz.</p>
+    </div>
     <div class="team">
-      <span class="avatar-chip"><span class="dot">MA</span> Maite Aguado</span>
-      <span class="avatar-chip"><span class="dot">AT</span> Alberto Toca</span>
-      <span class="avatar-chip"><span class="dot">AF</span> Adriana Fernández</span>
-      <span class="avatar-chip"><span class="dot">AE</span> Ana Echegoyen</span>
-      <span class="avatar-chip"><span class="dot">JC</span> Jose Ramón Coto</span>
+      <span class="team-chip"><span class="dot">MA</span> Maite Aguado</span>
+      <span class="team-chip"><span class="dot">AT</span> Alberto Toca</span>
+      <span class="team-chip"><span class="dot">AF</span> Adriana Fernández</span>
+      <span class="team-chip"><span class="dot">AE</span> Ana Echegoyen</span>
+      <span class="team-chip"><span class="dot">JC</span> Jose Ramón Coto</span>
     </div>
-  </section>
+  </div>
+</section>
 
-  <footer>
-    PRD · Ítaca v1.0 · junio 2026 — Maquetado con tokens del design system <strong>Odisea</strong> (@civitatis/ds-tokens)
-  </footer>
+<!-- ════════ FOOTER · §10.26 dark ════════ -->
+<footer class="footer--gradient">
+  <div class="footer-inner">
+    <svg height="18" width="auto" viewBox="0 0 108 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Civitatis" role="img">
+      <path d="M100.697 23.652C98.9505 23.6356 97.6243 23.5118 96.0238 23.2181C96.0238 23.2181 96.0172 19.0783 96.0185 18.8993C96.4206 18.9688 99.0046 19.5203 100.866 19.5377C102.531 19.5531 103.36 19.107 103.36 18.2321C103.36 17.3573 101.905 17.035 101.022 16.8038C100.142 16.5726 99.2959 16.3342 98.8081 16.1674C96.3033 15.269 95.0416 13.7669 95.0614 11.5958C95.0785 9.9423 95.7113 8.65204 96.9611 7.75679C98.2109 6.82776 99.7178 6.38776 101.513 6.40515C103.262 6.42155 105.074 6.88915 106.662 7.9L105.012 11.2949C103.789 10.6882 102.747 10.5 101.346 10.4866C100.299 10.4774 99.7073 10.8928 99.702 11.5088C99.6967 11.9304 99.8589 12.1585 100.381 12.3908C100.998 12.6547 102.366 12.8953 104.188 13.5603C106.891 14.4924 108.021 16.0384 108 18.2106C107.968 21.5141 105.578 23.6528 100.845 23.6526C100.796 23.6526 100.746 23.6525 100.697 23.652ZM2.59716 21.1666C0.875388 19.5224 0 17.4914 0 15.0408C0 12.5903 0.875388 10.5593 2.59716 8.91505C4.35453 7.26974 6.49686 6.43176 9.03074 6.43176C11.7281 6.43176 14.0036 7.43141 15.8532 9.4625L12.7986 12.4613C11.7281 11.3328 10.4928 10.7844 9.03074 10.7844C6.66033 10.7844 4.83968 12.5903 4.83968 15.0408C4.83968 17.4914 6.69197 19.2646 9.03074 19.2646C10.4928 19.2646 11.7281 18.7161 12.7986 17.5876L15.8532 20.5865C14.0036 22.6175 11.7281 23.6172 9.03074 23.6172C6.49686 23.6172 4.35453 22.8109 2.59716 21.1666ZM78.8166 17.7922V11.2458V6.87069V0.616002L83.5534 0.616002V6.87069H87.2106V11.2458H83.5521V16.9143C83.5521 18.4696 84.1731 19.0854 85.643 19.0854C85.9041 19.0854 86.3299 19.0527 86.8836 18.9566L86.877 23.2621C86.2244 23.4238 85.4387 23.5405 84.4921 23.5405C80.7032 23.5405 78.8166 21.6813 78.8166 17.7922ZM49.3091 17.7922V11.2458V6.87069V0.616002L54.0447 0.616002V6.87069H57.7031V11.2458H54.0447V16.9143C54.0447 18.4696 54.6656 19.0854 56.1343 19.0854C56.3966 19.0854 56.8211 19.0527 57.3748 18.9566L57.3669 23.2621C56.7157 23.4238 55.9326 23.5405 54.986 23.5405C51.197 23.5405 49.3091 21.6813 49.3091 17.7922ZM88.3509 18.8942V6.87069H93.217V17.3031C93.217 18.5022 93.511 19.0211 94.3257 19.0211C94.621 19.0211 94.8162 18.9883 94.915 18.9566V23.2376C94.4918 23.3992 93.7404 23.4965 92.662 23.4965C89.7893 23.4965 88.3509 21.973 88.3509 18.8942ZM41.4175 18.8942V6.87069H46.2835V17.3031C46.2835 18.5022 46.5762 19.0211 47.3936 19.0211C47.6849 19.0211 47.884 18.9883 47.9802 18.9566V23.2376C47.5571 23.3992 46.8056 23.4965 45.7272 23.4965C42.8545 23.4965 41.4175 21.973 41.4175 18.8942ZM16.896 18.8942V6.87069L21.7621 6.87069V17.3031C21.7621 18.5022 22.0574 19.0211 22.8722 19.0211C23.1675 19.0211 23.3626 18.9883 23.4615 18.9566V23.2376C23.037 23.3992 22.2855 23.4965 21.2071 23.4965C18.3344 23.4965 16.896 21.973 16.896 18.8942ZM73.1714 22.8805C72.4212 22.3945 71.9295 21.7796 71.7014 21.0981C70.6217 22.6871 68.8287 23.4637 66.2487 23.4637C63.9297 23.4637 61.9693 22.6544 60.4018 21.0336C58.8685 19.3802 58.0841 17.3716 58.0841 14.9733C58.0841 12.6077 58.8685 10.5982 60.4018 8.97743C61.9693 7.32503 63.9297 6.51466 66.2487 6.51466C68.7299 6.51466 70.6573 7.51941 71.1464 8.94471V6.80519H76.0138V17.214C76.0138 18.5105 76.3407 19.0292 77.2201 19.0292C77.4508 19.0292 77.7434 18.9975 78.0374 18.9648V23.2048C77.5154 23.3675 76.7955 23.4637 75.8503 23.4637C74.7706 23.4637 73.8569 23.2693 73.1714 22.8805ZM64.1591 12.089C63.3417 12.8665 62.9489 13.8385 62.9489 14.9733C62.9489 16.1069 63.3417 17.08 64.1591 17.8894C64.9752 18.668 65.9534 19.0568 67.128 19.0568C68.3383 19.0568 69.3495 18.668 70.1669 17.8894C70.6125 17.4638 70.9355 16.99 71.1464 16.4743V13.4753C70.9355 12.9637 70.6125 12.4983 70.1669 12.089C69.3495 11.2785 68.3383 10.8898 67.128 10.8898C65.9534 10.8898 64.9752 11.2785 64.1591 12.089ZM29.5786 23.2048L22.5228 6.87069H27.4548L31.7671 17.2418L36.0452 6.87069L40.9771 6.87069L33.9213 23.2048H29.5786ZM87.9923 2.75437C87.9923 1.19913 89.2316 0 90.7662 0C92.3021 0 93.5413 1.19913 93.5413 2.75437C93.5413 4.27798 92.3021 5.47711 90.7662 5.47711C89.2316 5.47711 87.9923 4.27798 87.9923 2.75437ZM41.0576 2.75437C41.0576 1.19913 42.2994 0 43.834 0C45.3686 0 46.6092 1.19913 46.6092 2.75437C46.6092 4.27798 45.3686 5.47711 43.834 5.47711C42.2994 5.47711 41.0576 4.27798 41.0576 2.75437ZM16.5375 2.75437C16.5375 1.19913 17.7807 0 19.3126 0C20.8472 0 22.0891 1.19913 22.0891 2.75437C22.0891 4.27798 20.8472 5.47711 19.3126 5.47711C17.7807 5.47711 16.5375 4.27798 16.5375 2.75437Z" fill="#FFFFFF"/>
+    </svg>
+    <div class="ft-meta">
+      <p class="ft-title">Ítaca · PRD v1.0</p>
+      <p class="ft-sub">Hackathon Civitatis 2026 &nbsp;·&nbsp; Junio 2026</p>
+    </div>
+  </div>
+</footer>
 
-</div>
 </body>
 </html>
